@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" />
+    <title>Endless House · Walzer</title>
+    <meta
+      name="claude:search"
+      content="Endless House: a generative house music player. Press play and it streams an endless DJ-style set that moves through seven scenes (classic, deep, acid, disco, garage, dub, afro) with vocal chops, builds and drops. A dark page with a play button, a spectrum, the current phrase and a log of what changed."
+    />
+    <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#0b0c0e;--surface:#121214;--chip:#1f1f23;--line:#2a2a30;--text:#e6e6e7;--dim:#77777e;--accent:#ffaa3c;--mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace}*{box-sizing:border-box}body{min-height:100dvh;color:var(--text);background:var(--bg);margin:0;padding:24px 16px 48px;font:14px/1.6 system-ui,Hiragino Sans,sans-serif}main{gap:16px;width:min(760px,100%);margin:0 auto;display:grid}header h1{letter-spacing:.01em;margin:0;font-size:20px}header p{color:var(--dim);margin:4px 0 0}section{background:var(--surface);border-radius:14px;padding:18px 20px}h2{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}.controls{flex-wrap:wrap;align-items:center;gap:10px;display:flex}button{min-height:40px;font:500 13px var(--mono);letter-spacing:.04em;color:var(--text);background:var(--chip);cursor:pointer;border:0;border-radius:8px;padding:0 18px}button.primary{color:var(--bg);background:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}label.seed{font:12px var(--mono);color:var(--dim);align-items:center;gap:8px;margin-left:auto;display:flex}label.seed input{border:1px solid var(--line);width:9ch;min-height:40px;font:13px var(--mono);color:var(--text);background:var(--bg);border-radius:8px;padding:0 10px}#status{font:12px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums;margin-top:12px}.ai{font:12px var(--mono);color:var(--dim);flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;display:flex}.ai label{color:var(--text);align-items:center;gap:6px;display:flex}.ai input{accent-color:var(--accent)}.ai button{min-height:32px;padding:0 12px;font-size:12px}#ai-status{flex:240px;font-family:inherit}.note{color:var(--accent);margin:12px 0 0}.note:empty{display:none}canvas{background:var(--bg);border-radius:8px;width:100%;height:72px;margin-top:14px;display:block}.phrase{flex-wrap:wrap;gap:6px;display:flex}.phrase span{font:12px var(--mono);color:var(--dim);background:var(--chip);border-radius:999px;padding:6px 12px}.phrase span.done{opacity:.45}.phrase span.now{color:var(--bg);background:var(--accent)}.bars{grid-template-columns:repeat(8,1fr);gap:6px;margin-top:14px;display:grid}.bars i{background:var(--chip);border-radius:3px;height:6px}.bars i.on{background:var(--accent)}dl{grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;display:grid}dt{font:12px var(--mono);color:var(--dim)}dd{font-variant-numeric:tabular-nums;margin:0}dd.changed{color:var(--accent)}ol{font:12px/1.5 var(--mono);color:var(--dim);gap:4px;margin:0;padding:0;list-style:none;display:grid}ol li:first-child{color:var(--text)}</style>
+    <script type="module" crossorigin src="./assets/house-bMPZcWBj.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Endless House</h1>
+        <p>
+          8小節ごとにパラメーターセットを切り替えながら、止まらずに流れ続けるハウス。数フレーズごとに別のシーン(クラシック、ディープ、アシッド、ディスコ、ガラージ、ダブ、アフロ)へ移り、
+          エネルギーの波に合わせて層の数・音量・テンポ(110〜134 BPM)が動きます。
+        </p>
+      </header>
+
+      <section>
+        <div class="controls">
+          <button id="play" class="primary">再生</button>
+          <button id="skip" disabled>次のフレーズへ</button>
+          <label class="seed"
+            >シード
+            <input
+              id="seed"
+              inputmode="numeric"
+              value=""
+              placeholder="おまかせ"
+              aria-label="シード(空欄なら毎回変わる)"
+            />
+          </label>
+        </div>
+        <div id="status" role="status">停止中</div>
+        <div class="ai">
+          <label><input id="ai" type="checkbox" /> AI ディレクター</label>
+          <button id="ask" disabled>いま AI に頼む</button>
+          <span id="ai-status" role="status"></span>
+        </div>
+        <canvas id="scope" width="720" height="72" aria-hidden="true"></canvas>
+      </section>
+
+      <section>
+        <h2>フレーズ</h2>
+        <div id="phrase" class="phrase"><span>—</span></div>
+        <div id="bars" class="bars" aria-hidden="true"></div>
+        <p id="note" class="note"></p>
+      </section>
+
+      <section>
+        <h2>いまのパラメーター</h2>
+        <dl id="params">
+          <dt>—</dt>
+          <dd>再生すると表示されます</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>切り替えの記録</h2>
+        <ol id="log">
+          <li>まだありません</li>
+        </ol>
+      </section>
+    </main>
+  </body>
+</html>
