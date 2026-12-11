@@ -1,0 +1,20 @@
+Note data of works by J. S. Bach, converted from MIDI files of free editions
+(onset, length and pitch of every note; scripts/bach-convert.py).
+
+wtc1.json, wtc2.json: The Well-Tempered Clavier, Books I and II (BWV 846-893)
+  From the LilyPond edition by Knute Snortum,
+  https://github.com/ksnortum/bach-well-tempered-1
+  https://github.com/ksnortum/bach-well-tempered-2
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  These two files are adapted from that edition and are under the same licence.
+
+cello.json: Six Suites for Solo Cello (BWV 1007-1012)
+  From the Mutopia Project, https://www.mutopiaproject.org/
+  Suite 1 (BWV 1007): typeset by Andreas Scherer, Public Domain
+  Suite 2 (BWV 1008): typeset by Hajo Dezelski, CC BY-SA 3.0
+  Suite 3 (BWV 1009): typeset by Stelios Samelis, Public Domain
+  Suite 4 (BWV 1010): typeset by Andreas Scherer, Public Domain
+  Suite 5 (BWV 1011): typeset by Hajo Dezelski, Public Domain
+  Suite 6 (BWV 1012): typeset by Hajo Dezelski, CC BY-SA 3.0
+  The parts of this file adapted from Suites 2 and 6 are under CC BY-SA 3.0,
+  https://creativecommons.org/licenses/by-sa/3.0/
