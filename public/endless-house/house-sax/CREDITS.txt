@@ -1,0 +1,5 @@
+Tenor saxophone, non-vibrato sustains (BrettTenor_NV_Main_*_vl3_rr1.wav)
+from the Versilian Community Sample Library (VCSL) by Versilian Studios LLC,
+https://github.com/sgossner/VCSL at revision c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e.
+Licence: CC0 1.0 Universal (public domain dedication).
+Changed here: mixed to mono, cut to the first 2.2 seconds, levels matched, 16 bit.
