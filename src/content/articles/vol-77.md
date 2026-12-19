@@ -8,7 +8,7 @@ featured_image: "/wp-content/uploads/2026/10/rsl_077_01.jpg"
 draft: false
 ---
 
-![](/wp-content/uploads/2026/10/rsl_077_banner.gif)
+<figure><img src="/wp-content/uploads/2026/10/rsl_077_banner.gif" alt="" style="border-radius:6px" /></figure>
 
 2026年11月27日、「現実科学レクチャー Vol.77」が開催されました。本ページでは、当日のレクチャーの様子をレポートとしてお届けします。
 
