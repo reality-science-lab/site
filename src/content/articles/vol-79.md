@@ -8,7 +8,7 @@ featured_image: "/wp-content/uploads/2026/10/rsl_079_01.jpg"
 draft: false
 ---
 
-[![](/wp-content/uploads/2026/10/rsl_079_01.jpg)](https://reality-science079.peatix.com)
+[![](/wp-content/uploads/2026/10/rsl_079_banner.gif)](https://reality-science079.peatix.com)
 
 現実科学ラボがお届けする「現実科学 レクチャーシリーズ」。
 
