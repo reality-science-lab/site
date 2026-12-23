@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>案D 活字の壁</title><link rel="stylesheet" href="lib.css"><style>
+:root{--bg:#e8301c;--fg:#0b0a0a;--ac:#fff;--qf:"Noto Serif JP",serif;--logo:none;;--ifg:#fff}
+#title{display:none}#quote{display:none}
+#top{top:0;left:0;right:0;height:66px;padding:0 28px;background:#e8301c}
+#hint{right:28px;bottom:12px;left:28px}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:78px;background:#e8301c;z-index:2}
+#name{left:28px;bottom:14px;display:flex;align-items:baseline;gap:16px}#name i{font-size:22px;margin:0}#name b{font-size:26px}
+#go{right:28px;bottom:11px;--ac:#e8301c;--bg:#fff}#go:before{background:#fff}#go{color:#fff;mix-blend-mode:normal}#go span,#go small{mix-blend-mode:difference}
+#sel{left:50%;translate:-50% 0;bottom:22px;gap:2px}#sel button{width:34px;height:34px;font:700 19px "Barlow Condensed",sans-serif}#sel button:hover{background:#0b0a0a;color:#fff}#sel button[aria-current]{background:#0b0a0a;color:#fff}
+body:not(.focus) #sel{visibility:hidden}
+#hint{font-weight:700;font-size:15px;bottom:26px}
+body.dive{--ac:#e8301c}body.dive #top{background:none;color:#fff;--logo:invert(1);}body.dive::after{display:none}
+@media(max-width:900px){#sel{display:none}}@media(max-width:700px){#top{padding:0 16px}#name{left:16px}#name b{font-size:20px}#go{right:16px}#hint{left:16px}}
+</style></head><body><script src="data.js"></script><script src="D.js"></script><script src="lib.js"></script><script src="D.gl.js"></script></body></html>

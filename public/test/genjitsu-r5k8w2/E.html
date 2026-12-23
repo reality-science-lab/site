@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>案E 事象の地平</title><link rel="stylesheet" href="lib.css"><style>
+:root{--bg:#020203;--fg:#f2f3f5;--ac:#e8301c;--qf:"Zen Old Mincho",serif}
+#title{left:50%;top:50%;translate:-50% -50%;font:900 min(6.3vw,11vh)/1 var(--qf);letter-spacing:.04em}
+#hint{left:0;right:0;bottom:30px;text-align:center}
+#quote{font-family:var(--qf);text-align:left}
+#name{left:28px;bottom:32px}#go{right:28px;bottom:28px}
+#sel{inset:0;pointer-events:none;display:block}
+#sel button{position:absolute;left:0;top:0;width:96px;height:190px;pointer-events:auto;will-change:transform;transform-origin:50% 50%;filter:contrast(1.2);background:#0c0d10;border-block:3px solid #d9dce2}#sel button::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0006 3px 4px)}
+#sel button[aria-current]{background:none;border:0;overflow:visible;-webkit-mask:linear-gradient(#000 62%,#0000 98%);width:250px;height:250px}#sel button[aria-current] .pic{left:0}#sel button[aria-current]::after{display:none}
+#sel .pic{position:absolute;width:250px;height:250px;left:-77px;top:0}
+#sel button:hover{filter:contrast(1.2) brightness(1.5)}
+@media(max-width:700px){#name{left:16px;bottom:16px}#go{right:16px;bottom:16px}#hint{bottom:16px}#sel button{width:60px;height:118px}#sel .pic{width:156px;height:156px;left:-48px}}
+</style></head><body><script src="data.js"></script><script src="E.js"></script><script src="lib.js"></script><script src="E.gl.js"></script></body></html>
