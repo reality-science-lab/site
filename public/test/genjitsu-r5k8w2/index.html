@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>現実とは デザインラフ5案</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;900&family=Zen+Old+Mincho:wght@900&display=swap');
+*{box-sizing:border-box;margin:0;min-width:0}body{background:#08090a;color:#f2f3f4;font:500 16px/1.8 "Noto Sans JP",sans-serif}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #e8301c;outline-offset:3px}
+header{padding:clamp(28px,5vw,72px) 4vw clamp(20px,3vw,40px);display:flex;flex-wrap:wrap;gap:16px 6vw;align-items:end}
+h1{font:900 clamp(40px,7vw,104px)/1 "Zen Old Mincho",serif}header p{max-width:36em}
+.p{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:4px;padding-bottom:clamp(36px,5vw,80px)}
+.p>a{overflow:hidden;display:block;background:#000}.p img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .18s cubic-bezier(.1,.9,.2,1)}
+.p>a:hover img{scale:1.03}.m{grid-row:1/3;aspect-ratio:16/9}
+.t{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:12px 4vw;padding:22px 4vw 0;align-items:start}
+h2{font:900 clamp(28px,3.4vw,50px)/1.15 "Noto Sans JP"}.t p{max-width:40em}
+.b{background:#e8301c;color:#fff;font-weight:900;padding:12px 26px;white-space:nowrap}.b:hover{background:#fff;color:#000}
+#v{position:fixed;inset:0;width:100%;height:100%;border:0;background:#08090a;z-index:9}#v[hidden]{display:none}#x{position:fixed;z-index:10;left:50%;top:18px;translate:-50% 0;height:44px;padding:0 20px;border:0;background:#fff;color:#08090a;font:900 15px "Noto Sans JP",sans-serif;cursor:pointer}#x[hidden]{display:none}@media(max-width:760px){#x{top:auto;bottom:50%;left:0;translate:0;padding:0 12px}}
+@media(max-width:760px){.p{grid-template-columns:1fr 1fr}.m{grid-column:1/-1;grid-row:auto}.t{grid-template-columns:1fr}}
+</style></head><body><header><h1>現実とは</h1><p>デザインラフ5案。画像を押すと、動いて触れるラフが開きます。どの案も「選ぶ、長押しで潜る、浮かぶ」まで通しで動きます。ゲストは71人のうち12人だけ入れています。検討中のラフなので、外部には出さないでください。</p></header><main id="l"></main><iframe id="v" title="デザインラフ" hidden></iframe><button id="x" hidden>一覧へ</button>
+<script>{const L=[
+['A','観測','誰でもない点の群れが、選んだ瞬間に一人の顔へ収束する。見るまで決まらない、という現実の話をそのまま動きにした案。','下に並ぶ顔から選ぶ。潜ると、顔の点のあいだを通り抜ける。'],
+['B','墨と断層','バナーに使ってきた墨流しと多面体を、1枚の割れた面にまとめた案。墨の隣で、画素の崩れと網点が同居する。','墨をかき混ぜて遊べる。選ぶと面が割れ、奥に人が現れる。'],
+['C','黒い塊','液体のように揺れる黒い塊が、ときどき立方体に固まる。立方体は研究所のロゴから。選んだ人の顔が表面に映る。','つかんで回せる。押し続けるとつぶれ、限界で中へ入る。'],
+['D','活字の壁','顔より先に、言葉が迫ってくる案。12段の言葉が流れ、選ぶと一段だけが開き、残りはバーコードまでつぶれる。','なぞった段がふくらむ。潜ると、文字の線の中へ入る。'],
+['E','事象の地平','光も逃げられない穴のまわりを、ゲストが回る。環の半分は煙、半分はデジタルの信号でできている。','環を回して一人を呼び出す。潜ると、穴に吸い込まれる。']];
+document.getElementById('l').innerHTML=L.map(([k,n,a,b])=>`<section class="p"><a class="m" href="#${k}"><img src="img/${k}2.jpg" alt="案${k} ${n}：一人を選んだ画面"></a><a href="#${k}"><img src="img/${k}1.jpg" alt="案${k}：最初の画面"></a><a href="#${k}"><img src="img/${k}3.jpg" alt="案${k}：潜る途中の画面"></a><div class="t"><h2>${k}　${n}</h2><p>${a}<br>${b}</p><a class="b" href="#${k}">案${k}を触る</a></div></section>`).join('');
+const v=document.getElementById('v'),x=document.getElementById('x');let now='';
+function show(){const k=/^#[A-E]$/.test(location.hash)?location.hash[1]:'';if(k===now)return;now=k;v.hidden=x.hidden=!k;document.body.style.overflow=k?'hidden':'';if(k){v.src=k+'.html';v.onload=()=>v.contentWindow.focus()}else v.removeAttribute('src')}
+addEventListener('hashchange',show);x.onclick=()=>{location.hash=''};
+addEventListener('message',e=>{if(e.source!==v.contentWindow||!e.data)return;const k=e.data.rough;if(/^[A-E]$/.test(k))location.hash=k;else if(k==='i')location.hash=''});show();}</script></body></html>
