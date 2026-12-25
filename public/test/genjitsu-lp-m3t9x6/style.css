@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@900&family=Noto+Sans+JP:wght@500;900&family=Barlow:wght@700&display=swap');
+:root{--k:#050607;--w:#f3f3f2;--r:#d7261c;--m:"Zen Old Mincho",serif;--g:"Noto Sans JP",sans-serif;--snap:cubic-bezier(.1,.9,.2,1)}
+*{box-sizing:border-box;margin:0;min-width:0}html{background:var(--k);scrollbar-width:none;overscroll-behavior:none}html::-webkit-scrollbar{display:none}html.lock{overflow:hidden}
+body{color:var(--w);font:500 16px/1.6 var(--g);-webkit-text-size-adjust:100%}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ix #c{cursor:crosshair}
+button,a,input{font:inherit;color:inherit;border:0;background:none;text-decoration:none;border-radius:0}button,a{cursor:pointer}
+:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+header{position:fixed;left:28px;top:20px;display:flex;align-items:center;gap:22px;z-index:9}header img{width:46px;height:46px;display:block;filter:invert(1)}
+header nav{display:flex;gap:4px;font-weight:900}header nav a{padding:10px 8px 7px;background:var(--k);border-bottom:3px solid transparent;color:#b9bdc2}header nav a:hover{color:#fff}header nav a[aria-current]{color:#fff;border-color:var(--r)}
+/* 現実科学とは：点の群れの上を、言葉がスクロールで通っていく */
+#about{position:relative;pointer-events:none}#about a{pointer-events:auto}
+#about section{height:200vh}#about section>div{position:sticky;top:0;height:100vh;padding:0 7vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:30px}
+#top>div{justify-content:flex-start!important;padding-top:19vh!important}
+h1,#ttl h2{font:900 min(16vh,15vw)/1 var(--m);writing-mode:vertical-rl;white-space:nowrap}
+h1{position:absolute;right:7vw;top:47%;translate:0 -50%;font-size:min(18vh,15vw)}
+.lead{font:900 clamp(20px,2.05vw,34px)/1.85 var(--m);width:min(56vw,25em);text-align:justify;text-shadow:0 0 14px #050607,0 0 5px #050607}
+#about section h2{font:900 clamp(34px,5vw,84px)/1.28 var(--m);text-shadow:0 0 18px #050607,0 0 6px #050607}#about h2 span{display:block}
+#about section p:not(.lead,.cap){font-size:clamp(16px,1.2vw,20px);line-height:2;width:min(34em,42vw);text-shadow:0 0 8px #050607,0 0 3px #050607}
+.cap{color:#c9ccd0}.cap b{color:#fff}
+#about p a{font-weight:900;border-bottom:2px solid var(--r);padding-bottom:4px}#about p a:hover{color:#ff6a5e}
+.wide>div{justify-content:flex-end!important;padding:0!important;gap:0!important}.wide h2,.wide p{background:var(--k)}.wide h2{padding:26px 48px 14px 7vw}#about .wide p{width:auto!important;max-width:min(62em,86vw);padding:16px 48px 44px 7vw}.wide h2 span{display:inline!important}.wide h2 span:first-child{margin-left:-.5em}
+.right>div{padding-left:50vw!important}
+.cue{background:var(--k);position:absolute;left:7vw;bottom:34px;font-weight:900;padding-right:76px}.cue::after{content:"";position:absolute;right:0;top:50%;width:60px;height:3px;background:var(--r);transform-origin:left;animation:cue 1.8s var(--snap) infinite}@keyframes cue{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+.now h2,.now .lead{animation:gl .34s steps(1) both}
+/* いまいる場所の目盛り：右端。つかんで動かせる。長い線が場面の頭、朱が現在地 */
+#rail{position:fixed;right:0;top:20vh;bottom:max(28vh,190px);width:40px;z-index:8;background:linear-gradient(to left,#050607 45%,transparent);cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}#rail i{position:absolute;right:0;width:34px;height:2px;margin-top:-1px;background:#8a8f96;transform-origin:right;transform:scaleX(.2);pointer-events:none}#rail i.past{background:var(--w)}#rail i.at{background:var(--r);height:4px;margin-top:-2px}
+#rail b{position:absolute;right:44px;translate:0 -50%;padding:4px 10px 5px;background:var(--k);font-weight:900;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none}#rail:is(:hover,.drag,:focus-visible) b{opacity:1}[data-m=inside] #rail,.deep #rail{visibility:hidden}
+/* インデックス */
+#index{height:100vh;position:relative;pointer-events:none}#index>*{visibility:hidden}
+.ix #index>:is(#ttl,#find,#sel){visibility:visible}#index :is(button,input,form){pointer-events:auto}
+#ttl{text-shadow:0 0 16px #050607,0 0 5px #050607;position:fixed;right:7vw;top:45%;translate:0 -50%;pointer-events:none;display:flex;gap:18px;align-items:flex-start;opacity:0;transition:opacity .25s,translate .4s var(--snap)}.ix[data-m=field] #ttl{opacity:1}
+.ix:not([data-m=field]) #ttl{translate:60px -50%}
+#who{position:fixed;left:0;bottom:92px;padding:12px 22px 14px 28px;background:var(--k);pointer-events:none;max-width:min(44vw,460px)}#who i{font:700 15px/1 Barlow;display:block;margin-bottom:7px}#who b{font:900 24px/1.2 var(--g)}#hit{color:#ff6a5e;font-weight:900}#hit:empty{display:none}
+#quote{position:fixed;right:6vw;top:12vh;height:62vh;font-family:var(--m);font-weight:900;line-height:1.18;writing-mode:vertical-rl;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+#act{position:fixed;right:28px;bottom:112px;display:flex;gap:4px}#act button,#all{height:56px;padding:0 26px;font-weight:900;font-size:17px;background:var(--w);color:var(--k)}#act #scatter{background:#24272b;color:var(--w)}:is(#act button,#act #scatter,#all):hover{background:var(--r);color:#fff}
+#find{position:fixed;left:28px;bottom:112px;display:flex;align-items:center;gap:14px;transition:translate .35s var(--snap);z-index:3}#q{width:min(300px,40vw);height:56px;font-size:18px;font-weight:900;outline:0;border-bottom:2px solid var(--w);background:var(--k);padding-left:4px}#q::placeholder{color:#a9adb3;opacity:1}#q::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}#q:focus{border-color:var(--r)}#n{white-space:nowrap;background:var(--k)}#n:empty{display:none}#all{order:-1;font-size:16px;padding:0 20px;white-space:nowrap}
+/* 下の帯：71人の細い切れ端。指した所だけが開いて顔になる */
+#sel{position:fixed;inset:auto 0 0;height:92px;display:flex;background:var(--k);transition:translate .35s var(--snap);user-select:none;-webkit-user-select:none}
+#sel button{flex:1 1 0;position:relative;overflow:hidden;opacity:.6;border-top:1px solid #3a3d42;transition:flex-grow .12s linear,opacity .12s}#sel span{position:absolute;width:150px;height:150px;left:50%;top:-8px;margin-left:-75px;background:var(--at);background-size:var(--ats);pointer-events:none}
+#sel button:hover,#sel button:focus-visible{opacity:1}#sel button.off{opacity:.1}#sel button.near{opacity:1}#sel button[aria-current]{opacity:1;flex-grow:4.4;border-top:4px solid var(--r)}#sel button:focus-visible{flex-grow:5;outline-offset:-3px}
+/* 全員を並べる：点でできた顔の上に、押せる場所と名前を重ねる */
+#wall{position:fixed;display:grid;z-index:2}#wall button{position:relative;outline-offset:-2px}#wall span{position:absolute;left:4px;bottom:4px;background:var(--k);padding:2px 8px 3px;font-weight:900;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;z-index:1}#wall button.r span{left:auto;right:4px}#wall :is(button:hover,button:focus-visible,button.near) span{opacity:1}#wall button:is(:hover,:focus-visible){z-index:3}#wall .near span{font-size:12px;padding:1px 5px 2px}
+.ix[data-m=wall] #wall{visibility:visible}[data-m=wall] #sel{translate:0 110%}[data-m=wall] #find{translate:0 84px}
+#wall i{display:none}.flat #wall i{display:block;position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;max-width:100%;background:var(--at);background-size:var(--ats)}.flat #wall span{opacity:1;font-size:12px;padding:1px 5px 2px}
+/* 状態ごとの出し入れ */
+#who,#quote,#act{opacity:0;transition:opacity .18s,visibility .18s}
+.ix[data-m=focus] :is(#who,#quote,#act){opacity:1;visibility:visible}
+.ix:is([data-m=focus],[data-m=inside]) #index #find{visibility:hidden}[data-m=inside] #sel{translate:0 110%}
+.hit #quote,.hit #who{animation:gl .3s steps(1) both}
+@keyframes gl{0%{clip-path:inset(0 0 78% 0);transform:translateX(-9%)}20%{clip-path:inset(38% 0 34% 0);transform:translateX(7%)}40%{clip-path:inset(12% 0 55% 0);transform:translateX(-3%)}60%{clip-path:inset(60% 0 0 0);transform:translateX(4%)}80%{clip-path:inset(0 0 22% 0)}100%{clip-path:none;transform:none}}
+.deep :is(#who,#quote,#act){opacity:0!important;visibility:hidden!important}.deep #sel{translate:0 110%}.deep header nav{visibility:hidden}
+/* 潜った中：漂う点の上に、白い文字だけを置く */
+#in{position:fixed;inset:0;padding:92px 28px 24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:26px 40px;visibility:hidden;pointer-events:none;z-index:5}.open #in{visibility:visible}
+#in a{pointer-events:auto}#say,#ch a{text-shadow:0 0 5px #050607,0 0 5px #050607,0 0 12px #050607}
+#say p{font-weight:900;margin-bottom:12px}#say h2{font-family:var(--m);font-weight:900;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+figure{justify-self:end;max-width:min(100%,76vh)}figure img{display:block;width:100%;aspect-ratio:92/45;object-fit:contain}figure p{display:flex;gap:22px;justify-content:flex-end;padding-top:12px;font-weight:900}
+figure a{border-bottom:2px solid var(--r);padding-bottom:3px;background:var(--k)}figure a[hidden]{display:none}figure a:hover{color:#ff6a5e}
+#ch{grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:space-between;gap:14px;overflow:auto hidden;scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+#ch a{writing-mode:vertical-rl;flex:none;font:900 clamp(17px,1.65vw,25px)/1.35 var(--m);max-height:100%;padding-top:14px;border-top:1px solid currentColor;transition:color .08s,translate .12s var(--snap)}
+#ch a:hover{color:#ff6a5e;translate:0 -8px}#ch a.on{color:#ff6a5e;border-top-width:4px}#ch a.soon{color:#c4c8cd;background:var(--k);font:500 15px/1.35 var(--g);border-top-style:dashed;pointer-events:none}
+.open #say,.open figure{animation:inn .5s var(--snap) both}.open #ch a{animation:fall .55s var(--snap) both;animation-delay:calc(var(--n)*28ms)}
+@keyframes inn{0%{opacity:0;transform:scale(.8)}}@keyframes fall{0%{opacity:0;transform:translateY(-50%)}}
+#up{position:fixed;right:28px;top:22px;height:44px;padding:0 20px;background:var(--r);color:#fff;font-weight:900;visibility:hidden;z-index:9}.open #up{visibility:visible}
+@media(max-width:700px){#rail{width:24px}#rail i{width:19px}#rail b{right:30px;font-size:14px}header{left:16px;top:12px;gap:14px}header img{width:40px;height:40px}header nav{gap:0;font-size:14px}
+#about section>div{padding:0 20px;justify-content:flex-end;padding-bottom:9vh;gap:16px}#top>div{padding-top:0!important;justify-content:flex-start!important}h1{right:34px;top:12vh;translate:0;font-size:min(11vh,18vw)}.lead{position:absolute;left:20px;right:20px;bottom:13vh;width:auto;font-size:17px;line-height:1.75}.cue{left:20px;bottom:24px}
+#about section h2{font-size:clamp(27px,8.4vw,40px)}#about section p:not(.lead,.cap){width:auto;font-size:15px;line-height:1.85}.cap{font-size:14px}.wide>div{padding:0!important}.wide h2{padding:18px 20px 4px}.wide h2 span{display:block!important}#about .wide p{padding:8px 20px 30px;max-width:none}.right>div{padding-left:20px!important}
+#ttl{right:16px;top:41%}#ttl h2{font-size:17vw}
+#sel{height:76px;overflow:auto hidden;scrollbar-width:none}#sel button,#sel button[aria-current],#sel button:focus-visible{flex:none;width:46px}#sel button[aria-current]{width:76px}#sel span{width:112px;height:112px;margin-left:-56px}
+#find{left:16px;right:16px;bottom:92px;gap:10px}#q{flex:1;width:0;height:48px;font-size:16px}#all{height:48px;padding:0 14px;font-size:15px}[data-m=wall] #find{translate:0 76px}
+#who{bottom:76px;padding:9px 14px 10px 16px;max-width:52vw}#who b{font-size:18px}#act{right:16px;bottom:90px}#act button{height:48px;padding:0 16px;font-size:16px}#quote{right:14px;top:66px;height:29vh}
+#in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:72px 16px 0;gap:14px}#ch{justify-content:flex-start;gap:20px}#up{right:16px;top:14px}#wall .near span{font-size:10px;padding:0 3px 1px;left:0;bottom:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
