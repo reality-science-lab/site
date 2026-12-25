@@ -5,7 +5,7 @@ const GFX=(()=>{
 const c=document.getElementById('c');let gl,W,H,back,pts,n;
 const COMMON=`#version 300 es
 precision highp float;
-uniform vec2 R,M,CT,TC;uniform vec4 WR;uniform float T,G,E,HIT,MX,I,PI,ASP,Q,S,WL,HV;uniform float K[${G.length+1}];uniform sampler2D A;
+uniform vec2 R,M,CT,TC;uniform vec4 WR;uniform float T,G,E,HIT,MX,I,PI,ASP,Q,S,WL,HV,NX;uniform float K[${G.length+1}];uniform sampler2D A;
 #define HOST ${G.length}.
 #define CELL vec2(${GRID[0]}.,${GRID[1]}.)
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -19,22 +19,23 @@ mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 const BACK=COMMON+`out vec4 o;void main(){vec2 u=gl_FragCoord.xy/R;float ln=floor(gl_FragCoord.y/3.);
  float b=step(.996-.1*HIT,h1(floor(u.y*60.)+floor(T*14.)*3.));o=vec4(vec3(.019,.022,.026)+.03*b*h2(vec2(floor(u.x*120.),ln+floor(T*20.))),1);}`;
 const PV=COMMON+`out vec4 C;
-struct P{vec3 p;float a,l,k,z;};// 位置、見え方、明るさ、朱、大きさ
+struct P{vec3 p;float a,l,k,z,c;};// 位置、見え方、明るさ、朱の乱れ、大きさ、次回のゲストの色
 vec3 curl(vec3 p){return vec3(sin(p.y*2.1+T*.9)+cos(p.z*1.7-T*.6),sin(p.z*2.3+T*.7)+cos(p.x*1.9+T*.8),sin(p.x*2.-T*.5)+cos(p.y*2.2+T))*.5;}
-P mixp(P a,P b,float t){return P(mix(a.p,b.p,t),mix(a.a,b.a,t),mix(a.l,b.l,t),mix(a.k,b.k,t),mix(a.z,b.z,t));}
+P mixp(P a,P b,float t){return P(mix(a.p,b.p,t),mix(a.a,b.a,t),mix(a.l,b.l,t),mix(a.k,b.k,t),mix(a.z,b.z,t),mix(a.c,b.c,t));}
+float nxt(float i){return step(abs(NX-i),.4);}
 vec3 relief(vec2 f,vec2 u){vec2 d=(u-vec2(.5,.62))*vec2(3.,2.2);return vec3((u-.5)*2.,(sqrt(max(0.,1.-dot(d,d)))*.17+(f.x-.5)*.035)*f.y);}
 // 0 地平：誰のものでもない、ただそこにある世界。ところどころ、四角く欠ける
 P plain(vec2 u,float r,float r2){float d=.75+u.y*u.y*9.;vec2 w=vec2((u.x*2.-1.)*ASP*d/2.6*1.15,d);
  vec2 m=w*vec2(1.1,.9)+vec2(T*.07,T*.22);float h=fbm(m);vec2 b=floor(m*vec2(5.,7.));float bx=step(.93,h2(b+floor(T*.6)));
  h=mix(h,floor(h*6.)/6.+.12,bx);float y=-1.02+h*.95*smoothstep(.6,2.4,d);
  float md=length(vec2(w.x*2.6/d,y*2.6/d)-M*vec2(ASP,1.));y+=smoothstep(.5,0.,md)*.22*d*.4;
- return P(vec3(w.x,y,2.6-d),1.,(.12+pow(h,2.6)*3.8)*smoothstep(10.,2.5,d)*smoothstep(.9,3.2,d)*mix(1.,.3,smoothstep(.62,.8,w.x*2.6/d/ASP))*(ASP<.8?smoothstep(-.52,-.2,y*2.6/d):1.),bx*step(.55,r2),.8);}
+ return P(vec3(w.x,y,2.6-d),1.,(.12+pow(h,2.6)*3.8)*smoothstep(10.,2.5,d)*smoothstep(.9,3.2,d)*mix(1.,.3,smoothstep(.62,.8,w.x*2.6/d/ASP))*(ASP<.8?smoothstep(-.52,-.2,y*2.6/d):1.),bx*step(.55,r2),.8,0.);}
 // 1 一人の顔：世界は、その人の内側に組み立てられる
 P one(vec2 u,float r,float r2,vec3 v){vec2 f=face(HOST,u);vec3 q=relief(f,u);bool t=ASP<.8;
  float row=floor(u.y*60.),j=step(.93,h1(row+floor(T*5.)*7.))*(h1(row*3.+floor(T*12.))-.5);q.x+=j*.35;
  float dr=step(.9,r)*(.5+.5*sin(T*.7+r2*6.));q+=v*dr*.5;
  float a=M.x*.3;q.xz=rot(a)*q.xz;q.yz=rot(-M.y*.15)*q.yz;q*=t?.62:min(1.,ASP/1.6);q.xy+=t?vec2(0.,.36):vec2(ASP*.42,-.04);
- return P(q,f.y,pow(f.x,1.5)*1.5+.05,step(.985,r2),1.);}
+ return P(q,f.y,pow(f.x,1.5)*1.5+.05,step(.985,r2),1.,0.);}
 // 2 みんなの壁：同じ場にいても、見ている現実は一人ずつ違う（rc＝壁の範囲、ix＝インデックスで使うとき）
 P wall(vec2 u,float r,float r2,vec4 rc,float ix){
  // 点の間隔が縦横でそろうように、点を並べ直す
@@ -47,8 +48,8 @@ P wall(vec2 u,float r,float r2,vec4 rc,float ix){
  float sh=step(.965,h1(i+floor(T*3.)*5.))*(h1(floor(uv.y*9.)+floor(T*14.))-.5)*(1.-ix);
  vec3 q=vec3(rc.xy+((ce+vec2(clamp(uv.x+sh*.5,0.,1.),uv.y)*.96+.02)/TC*2.-1.)*rc.zw,ov*.12);
  float l=pow(f.x,1.35)*1.7+.05,kk=K[int(i)];
- l*=ix>.5?mix(.72,1.35,ov)*mix(.14,1.,kk):.34+.55*blink+.7*ov;
- return P(q,f.y*on,l,step(.95,r2)*ov,1.);}
+ float nx=nxt(i);l*=ix>.5?max(mix(.72,1.35,ov),nx*1.25)*mix(.14,1.,kk):max(.34+.55*blink,nx*.95)+.7*ov;
+ return P(q,f.y*on,l,step(.95,r2)*ov,1.,nx);}
 // 3 立方体：層ごとに回り、いつまでも組み替わる
 P block(vec2 u,float r,float r2,float r3){float id=floor(r*27.),fc=floor(r2*6.);vec3 c=vec3(mod(id,3.),mod(floor(id/3.),3.),floor(id/9.))-1.;
  vec2 e=vec2(h2(u*17.3+1.),h2(u*29.1+9.))*2.-1.;float ed=step(.45,r3);if(ed>.5){if(h2(u*7.7)<.5)e.x=sign(e.x);else e.y=sign(e.y);}
@@ -57,7 +58,7 @@ P block(vec2 u,float r,float r2,float r3){float id=floor(r*27.),fc=floor(r2*6.);
  vec3 pp=c*.36+q*.155;float an=k*1.5708,on=step(abs((wh<.5?c.x:wh<1.5?c.y:c.z)-ly),.1);pp*=1.+.1*sin(k*3.1416)*on;
  if(on>.5){if(wh<.5)pp.yz=rot(an)*pp.yz;else if(wh<1.5)pp.xz=rot(an)*pp.xz;else pp.xy=rot(an)*pp.xy;}
  pp.xz=rot(T*.18+.7+M.x*.5)*pp.xz;pp.yz=rot(.5-M.y*.3)*pp.yz;bool t=ASP<.8;pp*=t?.56:.8*min(1.,ASP/1.78);pp.xy+=t?vec2(0.,.42):vec2(-ASP*.45,-.02);
- return P(pp,1.,mix(.16,.95,ed)*(.55+pp.z*.9),on*step(.72,r3)*(k*(1.-k)*4.),.8);}
+ return P(pp,1.,mix(.16,.95,ed)*(.55+pp.z*.9),on*step(.72,r3)*(k*(1.-k)*4.),.8,0.);}
 // 4 インデックス：霧 → 顔 → ほどけて、中を漂う雲。居場所のあいだを滑らかに移るだけで、消えたり戻ったりしない
 P index(vec2 u,float r,float r2,float r3,vec3 v){vec2 fa=face(PI,u),fb=face(I,u);float w=clamp(MX*1.6-r*.6,0.,1.);vec2 f=mix(fa,fb,smoothstep(0.,1.,w));
  vec3 q0=relief(f,u);float gg=smoothstep(r*.45,r*.45+.55,G),md=length(q0.xy-(M*vec2(ASP,1.)-CT)),near=smoothstep(.62,.1,md)*.8*(1.-E),od=max(gg,near);
@@ -73,7 +74,7 @@ P index(vec2 u,float r,float r2,float r3,vec3 v){vec2 fa=face(PI,u),fb=face(I,u)
  vec3 inn=mix(cv,q0,io);inn.xy+=CT;vec2 rd=normalize(q.xy-CT+1e-3);float bp=x*(1.-x);q=mix(q,inn,x);q.xy+=rd*bp*.9*(.3+r2);q.z+=bp*5.*r*r;
  float a=mix(max(f.y*od,(1.-od)*step(.45,r2)),max(f.y*io,(1.-io)*step(.38,r2)),x);
  float l=mix(mix(.35+.5*r,pow(f.x,1.5)*1.5+.05,od*f.y),mix(.4+.5*r,pow(f.x,1.5)*1.5+.05,io*f.y),x)*mix(1.,ASP<.8?.2:.46,x)*(1.-low*.8*(1.-x))*(ASP<.8?mix(.5,1.,max(od,x)):1.);
- return P(q,a,l,step(.985-.12*HIT-.24*bp,r2),1.05+(1.-od)*r*.6);}
+ return P(q,a,l,step(.985-.12*HIT-.24*bp,r2),1.05+(1.-od)*r*.6,mix(nxt(PI),nxt(I),smoothstep(0.,1.,w))*od*f.y*(1.-x));}
 P shape(int k,vec2 u,float r,float r2,float r3,vec3 v){if(k==0)return plain(u,r,r2);if(k==1)return one(u,r,r2,v);if(k==2)return wall(u,r,r2,vec4(0.,0.,ASP,1.),0.);if(k==3)return block(u,r,r2,r3);return index(u,r,r2,r3,v);}
 void main(){float id=float(gl_VertexID);vec2 u=(vec2(mod(id,Q),floor(id/Q))+.5)/Q;float r=h2(u*91.7),r2=h2(u*37.1+3.),r3=h2(u*53.9+7.);
  vec3 v=curl(vec3((u-.5)*2.8,r*.6));int k=int(min(floor(S),4.));P o=shape(k,u,r,r2,r3,v);
@@ -83,7 +84,8 @@ void main(){float id=float(gl_VertexID);vec2 u=(vec2(mod(id,Q),floor(id/Q))+.5)/
  float z=2.6-o.p.z;vec2 q=o.p.xy*2.6/max(z,.05);float vis=o.a*smoothstep(.12,.5,z);
  gl_Position=vec4(q/vec2(ASP,1.),0,1);if(z<.12||vis<.04)gl_Position=vec4(9.);
  gl_PointSize=clamp(R.y/Q*o.z*(2.6/max(z,.2))*.82*max(1.,ASP*.62),1.,R.y*.018);
- float L=o.l*vis,kk=clamp(o.k,0.,1.);C=vec4(mix(vec3(L*.94,L*.97,L),vec3(.92,.13,.08)*max(L,.6*vis),kk),1.);}`;
+ float L=o.l*vis,kk=clamp(o.k,0.,1.);C=vec4(mix(vec3(L*.94,L*.97,L),vec3(.92,.13,.08)*max(L,.6*vis),kk),1.);
+ if(o.c>.01){float t=min(L*1.15,1.3);C.rgb=mix(C.rgb,vec3(min(1.,t*1.5+.05*vis),t*t*.46,t*t*.34),clamp(o.c,0.,1.));}}`;
 const PF=`#version 300 es
 precision mediump float;in vec4 C;out vec4 o;void main(){o=C;}`;
 const QV=`#version 300 es
@@ -94,5 +96,5 @@ function setup(im){back=prog(QV,BACK);pts=prog(PV,PF);gl.bindTexture(gl.TEXTURE_
 return{size,start(im){gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return false;size();if(!setup(im))return false;c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>setup(im));return true},
 draw(s){const asp=W/H;
  gl.viewport(0,0,W,H);for(const p of[back,pts]){gl.useProgram(p);const f=(k,...v)=>gl['uniform'+v.length+'f'](p.at(k),...v);f('R',W,H);f('T',s.t);f('HIT',s.hit);if(p===back){gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3);continue}
-  f('M',s.x,s.y);f('CT',s.cx*asp,0);f('G',s.g);f('E',s.e);f('MX',s.mx);f('I',s.i);f('PI',s.p);f('ASP',asp);f('Q',n);f('S',s.s);f('WL',s.w);f('HV',s.hv);f('TC',...s.tc);f('WR',s.wr[0]*asp,s.wr[1],s.wr[2]*asp,s.wr[3]);gl.uniform1fv(p.at('K'),s.mask);
+  f('M',s.x,s.y);f('CT',s.cx*asp,0);f('G',s.g);f('E',s.e);f('MX',s.mx);f('I',s.i);f('PI',s.p);f('ASP',asp);f('Q',n);f('S',s.s);f('WL',s.w);f('HV',s.hv);f('NX',s.nx);f('TC',...s.tc);f('WR',s.wr[0]*asp,s.wr[1],s.wr[2]*asp,s.wr[3]);gl.uniform1fv(p.at('K'),s.mask);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.drawArrays(gl.POINTS,0,n*n)}}}})();
