@@ -34,7 +34,10 @@ function copyDir(src, dst, isRoot = false) {
     if (e.isDirectory()) copyDir(s, d, false);
     else if (isRoot && e.name === 'index.html') {
       const html = fs.readFileSync(s, 'utf8');
-      fs.writeFileSync(d, isBundlerExport(html) ? flatten(html) : html);
+      fs.writeFileSync(d, isBundlerExport(html) ? flatten(html, {
+        fontDir: path.join(DST, 'assets', 'lp-fonts'),
+        fontHref: 'assets/lp-fonts',
+      }) : html);
     } else fs.copyFileSync(s, d);
   }
 }

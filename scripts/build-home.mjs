@@ -19,7 +19,10 @@ if (!fs.existsSync(DIST)) {
 
 const readLp = (relativePath) => {
   const html = fs.readFileSync(path.join(LP, relativePath), 'utf8');
-  return isBundlerExport(html) ? flatten(html) : html;
+  return isBundlerExport(html) ? flatten(html, {
+    fontDir: path.join(DIST, 'assets', 'lp-fonts'),
+    fontHref: '/assets/lp-fonts',
+  }) : html;
 };
 
 const write = (relativePath, html) => {
