@@ -1,7 +1,7 @@
 // 言葉から回を探す窓口。画面側は Finder.find() の結果だけを使うので、探す先はここで足せる。
 //
 // 結果の形：[{ i: ゲストの番号, score, hits: [{ kind, text, url?, at? }] }]（score の高い順）
-//   kind … 'quote'（答え）/ 'chapter'（レポートの章）/ 'talk'（文字起こし・これから）
+//   kind … 'quote'（答え）/ 'chapter'（レポートの章）/ 'cl'・'sh'（Clips・ショートの題名）/ 'talk'（文字起こし・これから）
 //   at   … 動画の秒数。あれば「12:34」と出し、動画のその場面へ飛ぶ
 //
 // 文字起こしの全文検索を足すとき：
@@ -15,7 +15,7 @@ const Finder=(()=>{
       const m=new Map();
       for(const r of await Promise.allSettled(src.map(f=>Promise.race([f(q),new Promise((_,no)=>setTimeout(no,WAIT))]))))if(r.status==='fulfilled'&&Array.isArray(r.value))for(const x of r.value){if(!G[x.i]||!Number.isFinite(x.score)||!Array.isArray(x.hits))continue;const o=m.get(x.i)||{i:x.i,score:0,hits:[]};o.score+=x.score;o.hits.push(...x.hits);m.set(x.i,o)}
       return[...m.values()].sort((a,b)=>b.score-a.score)}}})();
-// いま探せるもの：ゲスト名、答え、レポートの章見出し
+// いま探せるもの：ゲスト名、答え、レポートの章見出し、Clipsとショートの題名
 Finder.add(async q=>G.map((g,i)=>{const w=q.split(/\s+/),has=s=>w.every(x=>Finder.norm(s).includes(x)),h=[];
-  if(has(g.q))h.push({kind:'quote',text:g.q});g.ch.forEach((t,k)=>has(t)&&h.push({kind:'chapter',text:t,k}));
+  if(has(g.q))h.push({kind:'quote',text:g.q});g.ch.forEach((t,k)=>has(t)&&h.push({kind:'chapter',text:t,k}));for(const v of['cl','sh'])g[v]?.forEach((x,k)=>has(x.t)&&h.push({kind:v,text:x.t,k}));
   const n=has(g.g);return{i,score:(n?10:0)+h.reduce((s,x)=>s+(x.kind==='quote'?4:1),0),hits:h}}).filter(x=>x.score));

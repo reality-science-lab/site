@@ -39,12 +39,32 @@ function line(){if(s.m==='wall')mode('field');else if(s.m==='field'){mode('wall'
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const talkUrl=(g,t)=>g.vid[0]+(g.vid[0].includes('?')?'&':'?')+'t='+Math.floor(t);
 function step(d){if(s.m==='inside')return;const L=found?.length?found.map(x=>x.i):G.map((_,i)=>i),k=L.indexOf(s.i);gather(L[(s.m==='focus'?k+d+L.length:Math.max(k,0))%L.length])}
+// 答えが長い回は、下の段（章・動画）の高さが残るまで文字を縮める。動画の札は、残った高さに合わせる
+function room(){const h=$('#say h2'),c=$('#ch'),need=innerHeight*(small()?.26:.34);let z=parseFloat(h.style.fontSize);while(c.clientHeight<need&&z>20&&(small()||h.getBoundingClientRect().bottom>$('figure p').getBoundingClientRect().bottom)){z=Math.max(20,z*.95);h.style.fontSize=z+'px'}c.style.setProperty('--h',c.clientHeight+'px');dialOn()}
 function dive(){if(s.m!=='focus'||G[s.i].st)return;hold=0;const g=G[s.i],hs=found?.find(x=>x.i===s.i)?.hits||[],sm=small(),l=g.q.length;
   $('#say p').textContent=`vol.${g.v}　${g.g}　${g.d}`;$('#say h2').textContent=parts(g.q);$('#say h2').style.fontSize=Math.max(sm?20:24,Math.min(innerWidth*.12,innerHeight*(sm?.09:.24),innerWidth*(sm?.86:.5)/Math.min(l+.4,8),innerWidth*.62/Math.sqrt(l*2)))+'px';
   $('figure img').src='banner/'+g.b;$('figure img').alt=`Vol.${g.v} ${g.g}の告知バナー`;$('#rep').href=SITE+g.url;$('#mov').hidden=!g.vid.length;if(g.vid[0])$('#mov').href=g.vid[0];
-  const card=(t,u,on,soon)=>{const a=document.createElement('a');a.textContent=t;if(u){a.href=u;a.target='_blank';a.rel='noopener'}a.className=(on?'on ':'')+(soon?'soon':'');return a};
-  const list=[...hs.filter(h=>h.kind==='talk').map(h=>card(clock(h.at||0)+'　'+h.text,h.url||(g.vid[0]&&talkUrl(g,h.at||0)),1)),...g.ch.map((t,k)=>card(t,SITE+g.url+'#'+encodeURIComponent(g.cid[k]),hs.some(h=>h.k===k))),card('ショート動画（これから）',0,0,1),card('Podcast（これから）',0,0,1)];
-  $('#ch').replaceChildren(...list);list.forEach((a,k)=>a.style.setProperty('--n',k));$('#ch').scrollLeft=0;mode('inside')}
+  const card=(t,u,on)=>{const a=document.createElement('a');a.textContent=t;if(u){a.href=u;a.target='_blank';a.rel='noopener'}a.className=on?'on':'';return a};
+  // 動画の札。サムネイルはYouTubeから読む（大きい絵が無いと幅120の灰色の仮画像が返るので、標準の絵に替える）
+  const film=(x,k,on)=>{const a=card('',k==='sh'?'https://www.youtube.com/shorts/'+x.id:'https://www.youtube.com/watch?v='+x.id,on),i=new Image(),b=document.createElement('b');i.alt='';i.loading='lazy';const alt=()=>{i.onerror=i.onload=null;i.src=`https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`};i.onerror=alt;i.onload=()=>i.naturalWidth<=120&&alt();i.src=`https://i.ytimg.com/vi/${x.id}/${x.f||'hq720.jpg'}`;b.textContent=x.t;a.append(i,b);return a};
+  const list=[...hs.filter(h=>h.kind==='talk').map(h=>card(clock(h.at||0)+'　'+h.text,h.url||(g.vid[0]&&talkUrl(g,h.at||0)),1)),...g.ch.map((t,k)=>card(t,SITE+g.url+'#'+encodeURIComponent(g.cid[k]),hs.some(h=>h.k===k)))];
+  // 下の段で切り替えるもの。Podcastなどが増えたら、ここに1行足す（中身のない段は出さない）
+  const vh=k=>hs.filter(h=>h.kind===k).map(h=>h.k),sets=[['レポートの章','ch',list],['Clips','cl',g.cl.map((x,k)=>film(x,'cl',vh('cl').includes(k)))],['ショート','sh',g.sh.map((x,k)=>film(x,'sh',vh('sh').includes(k)))]].filter(x=>x[2].length);
+  const show=k=>{const[,c,l]=sets[k];$('#ch').className=c;$('#ch').replaceChildren(...l);l.forEach((a,n)=>a.style.setProperty('--n',n));$('#ch').scrollLeft=0;dialOn();[...$('#tab').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===k))};
+  $('#tab').replaceChildren(...sets.map(([t,,l],k)=>{const b=document.createElement('button');b.innerHTML=`${t}<i>${l.length}</i>`;b.onclick=()=>show(k);return b}));$('#tab').hidden=sets.length<2;
+  show(hs.some(h=>h.kind==='chapter'||h.kind==='talk')?0:Math.max(0,sets.findIndex(x=>vh(x[1]).length)));room();mode('inside')}
+// 下の段の横の目盛り。右端の目盛りと同じ作りで、朱がいま見えている範囲。つかむ・押す・矢印キーで動く
+const dial=$('#dial'),row=$('#ch'),DN=60;dial.innerHTML=Array.from({length:DN+1},(_,i)=>`<i style="left:${i/DN*100}%;--n:${i}"></i>`).join('');const dt=[...dial.children];
+const span=()=>row.scrollWidth-row.clientWidth,rtl=()=>row.classList.contains('ch'),left=()=>rtl()?span()+row.scrollLeft:row.scrollLeft; // 章は右から左へ並ぶ
+const slide=(x,b='auto')=>row.scrollTo({left:rtl()?x-span():x,behavior:still?'auto':b});
+new ResizeObserver(()=>{row.style.setProperty('--h',row.clientHeight+'px');dialOn()}).observe(row);
+function dialAt(){const m=span(),a=left()/row.scrollWidth*DN,b=a+row.clientWidth/row.scrollWidth*DN;dt.forEach((e,i)=>e.className=i>=a-.5&&i<=b+.5?'at':'');row.classList.toggle('ml',m>2&&left()>4);row.classList.toggle('mr',m>2&&left()<m-4);dial.setAttribute('aria-valuenow',m>2?Math.round(left()/m*100):0)}
+function dialOn(){const on=span()>2;dial.classList.toggle('on',on);dial.classList.toggle('hint',on);dial.classList.toggle('rev',rtl());dial.tabIndex=on?0:-1;dialAt()}
+row.addEventListener('scroll',()=>{if(Math.abs(row.scrollLeft)>4)dial.classList.remove('hint');dialAt()},{passive:true});
+const dialTo=e=>{const r=dial.getBoundingClientRect();slide((e.clientX-r.left)/r.width*row.scrollWidth-row.clientWidth/2)};
+dial.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();dial.setPointerCapture(e.pointerId);dial.classList.add('drag');dialTo(e)});
+dial.addEventListener('pointermove',e=>{if(dial.classList.contains('drag'))dialTo(e)});for(const t of['pointerup','pointercancel'])dial.addEventListener(t,()=>dial.classList.remove('drag'));
+addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&s.m==='inside'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();slide(left()+d*row.clientWidth*.6,'smooth')}});
 function rise(){if(s.m!=='inside')return;B.classList.remove('open');mode('focus');scrollTo(0,D.scrollHeight);fit();focusOn(()=>$('#go'))}
 // 言葉から探す
 let seq=0,tm;async function search(){const id=++seq,q=$('#q').value.trim(),r=await Finder.find(q);if(id!==seq)return;found=r;const ok=new Set(r?.map(x=>x.i));
@@ -71,7 +91,7 @@ addEventListener('keydown',e=>{idle=0;if(!ix||e.ctrlKey||e.metaKey||e.altKey)ret
   if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape')s.m==='inside'?rise():s.m==='wall'?line():scatter();else if(e.key==='/'){if(s.m==='field'||s.m==='wall'){e.preventDefault();$('#q').focus()}}
   else if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button,a')&&s.m!=='wall'){e.preventDefault();s.m==='field'?gather(s.i):G[s.i].st?$('#to').click():dive()}});
 // 縦の回転はページを送る。中にいるときだけ、章を横に送る
-addEventListener('wheel',e=>{idle=0;if(s.m==='inside')$('#ch').scrollLeft-=e.deltaY},{passive:true});
+addEventListener('wheel',e=>{idle=0;if(s.m==='inside')row.scrollLeft+=rtl()?-e.deltaY:e.deltaY},{passive:true});
 for(const a of document.querySelectorAll('a[href^="#"]'))a.addEventListener('click',e=>{e.preventDefault();if(s.m==='inside')rise();$('#index').inert=false;scrollTo({top:a.hash==='#index'?D.scrollHeight:0,behavior:still||a.hash==='#index'?'auto':'smooth'})});
 const nav=[...document.querySelectorAll('header nav a')];let cur=-1;
 // いまどこを読んでいるか
@@ -88,7 +108,7 @@ const railAt=e=>{const r=rail.getBoundingClientRect();return Math.min(1,Math.max
 rail.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rail.setPointerCapture(e.pointerId);rail.classList.add('drag');ry=railAt(e)*T;scrollTo(0,railAt(e)*(D.scrollHeight-innerHeight))});
 rail.addEventListener('pointermove',e=>{ry=railAt(e)*T;if(rail.classList.contains('drag'))scrollTo(0,railAt(e)*(D.scrollHeight-innerHeight))});
 for(const t of['pointerup','pointercancel'])rail.addEventListener(t,()=>{rail.classList.remove('drag');ry=null});rail.addEventListener('pointerleave',()=>{if(!rail.classList.contains('drag'))ry=null});
-addEventListener('resize',()=>{if(ix)scrollTo(0,D.scrollHeight);clearTimeout(rt);rt=setTimeout(layout,90)});document.fonts.ready.then(layout);
+addEventListener('resize',()=>{if(ix)scrollTo(0,D.scrollHeight);clearTimeout(rt);rt=setTimeout(()=>{layout();if(s.m==='inside')room()},90)});document.fonts.ready.then(layout);
 let next=2.6,turn=0;
 const im=new Image();im.onload=()=>open(GFX.start(im));im.onerror=()=>open(false);
 function open(ok){if(!ok){GFX.draw=()=>{};B.classList.add('flat')}// 3Dが使えない端末でも、言葉と、全員の顔の一覧は見られる
