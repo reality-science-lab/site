@@ -9,7 +9,7 @@ header{position:fixed;left:28px;top:20px;display:flex;align-items:center;gap:22p
 header nav{display:flex;gap:4px;font-weight:900}header nav a{padding:10px 8px 7px;background:var(--k);border-bottom:3px solid transparent;color:#b9bdc2}header nav a:hover{color:#fff}header nav a[aria-current]{color:#fff;border-color:var(--r)}
 /* 現実科学とは：点の群れの上を、言葉がスクロールで通っていく */
 #about{position:relative;pointer-events:none}#about a{pointer-events:auto}
-#about section{height:200vh}#about section>div{position:sticky;top:0;height:100vh;padding:0 7vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:30px}
+#about section{height:170vh}#about section>div{position:sticky;top:0;height:100vh;padding:0 7vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:30px}
 #top>div{justify-content:flex-start!important;padding-top:19vh!important}
 h1,#ttl h2{font:900 min(16vh,15vw)/1 var(--m);writing-mode:vertical-rl;white-space:nowrap}
 h1{position:absolute;right:7vw;top:47%;translate:0 -50%;font-size:min(18vh,15vw)}
@@ -17,9 +17,11 @@ h1{position:absolute;right:7vw;top:47%;translate:0 -50%;font-size:min(18vh,15vw)
 #about section h2{font:900 clamp(34px,5vw,84px)/1.28 var(--m);text-shadow:0 0 18px #050607,0 0 6px #050607}#about h2 span{display:block}
 #about section p:not(.lead,.cap){font-size:clamp(16px,1.2vw,20px);line-height:2;width:min(34em,42vw);text-shadow:0 0 8px #050607,0 0 3px #050607}
 .cap{color:#c9ccd0}.cap b{color:#fff}
-#about p a{font-weight:900;border-bottom:2px solid var(--r);padding-bottom:4px}#about p a:hover{color:#ff6a5e}
-.wide>div{justify-content:flex-end!important;padding:0!important;gap:0!important}.wide h2,.wide p{background:var(--k)}.wide h2{padding:26px 48px 14px 7vw}#about .wide p{width:auto!important;max-width:min(62em,86vw);padding:16px 48px 44px 7vw}.wide h2 span{display:inline!important}.wide h2 span:first-child{margin-left:-.5em}
+.cap a{display:inline-block;margin-top:10px;color:#fff}#about p a{font-weight:900;border-bottom:2px solid var(--r);padding-bottom:4px}#about p a:hover{color:#ff6a5e}
+.wide>div{justify-content:flex-end!important;padding:0!important;gap:0!important}.wide h2,.wide p{background:var(--k)}.wide h2{padding:26px 48px 14px 7vw}#about .wide p{width:auto!important;max-width:min(62em,86vw);padding:16px 48px 44px 7vw}.wide h2 span{display:inline!important}
 .right>div{padding-left:50vw!important}
+.you>div{align-items:center!important;text-align:center}#about .you h2{font-size:clamp(40px,7.4vw,124px);line-height:1.22;text-shadow:0 0 26px #050607,0 0 10px #050607,0 0 4px #050607}#about .you p{width:auto!important;font-weight:900;background:var(--k);padding:8px 22px 10px}
+@media(min-width:701px){#about section:nth-child(2)>div{justify-content:flex-start;padding-top:15vh}}
 .cue{background:var(--k);position:absolute;left:7vw;bottom:34px;font-weight:900;padding-right:76px}.cue::after{content:"";position:absolute;right:0;top:50%;width:60px;height:3px;background:var(--r);transform-origin:left;animation:cue 1.8s var(--snap) infinite}@keyframes cue{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
 .now h2,.now .lead{animation:gl .34s steps(1) both}
 /* いまいる場所の目盛り：右端。つかんで動かせる。長い線が場面の頭、朱が現在地 */
@@ -27,20 +29,24 @@ h1{position:absolute;right:7vw;top:47%;translate:0 -50%;font-size:min(18vh,15vw)
 #rail b{position:absolute;right:44px;translate:0 -50%;padding:4px 10px 5px;background:var(--k);font-weight:900;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none}#rail:is(:hover,.drag,:focus-visible) b{opacity:1}[data-m=inside] #rail,.deep #rail{visibility:hidden}
 /* インデックス */
 #index{height:100vh;position:relative;pointer-events:none}#index>*{visibility:hidden}
-.ix #index>:is(#ttl,#find,#sel){visibility:visible}#index :is(button,input,form){pointer-events:auto}
+.ix #index>:is(#ttl,#entry,#sel){visibility:visible}#index :is(button,input,form){pointer-events:auto}
 #ttl{text-shadow:0 0 16px #050607,0 0 5px #050607;position:fixed;right:7vw;top:45%;translate:0 -50%;pointer-events:none;display:flex;gap:18px;align-items:flex-start;opacity:0;transition:opacity .25s,translate .4s var(--snap)}.ix[data-m=field] #ttl{opacity:1}
 .ix:not([data-m=field]) #ttl{translate:60px -50%}
 #who{position:fixed;left:0;bottom:92px;padding:12px 22px 14px 28px;background:var(--k);pointer-events:none;max-width:min(44vw,460px)}#who i{font:700 15px/1 Barlow;display:block;margin-bottom:7px}#who b{font:900 24px/1.2 var(--g)}#hit{color:#ff6a5e;font-weight:900}#hit:empty{display:none}
 #quote{position:fixed;right:6vw;top:12vh;height:62vh;font-family:var(--m);font-weight:900;line-height:1.18;writing-mode:vertical-rl;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
 #act{position:fixed;right:28px;bottom:112px;display:flex;gap:4px}#act :is(button,a),#all{height:56px;padding:0 26px;font-weight:900;font-size:17px;background:var(--w);color:var(--k)}#act #scatter{background:#24272b;color:var(--w)}:is(#act :is(button,a),#act #scatter,#all):hover{background:var(--r);color:#fff}
-#find{position:fixed;left:28px;bottom:112px;display:flex;align-items:center;gap:14px;transition:translate .35s var(--snap);z-index:3}#q{width:min(300px,40vw);height:56px;font-size:18px;font-weight:900;outline:0;border-bottom:2px solid var(--w);background:var(--k);padding-left:4px}#q::placeholder{color:#a9adb3;opacity:1}#q::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}#q:focus{border-color:var(--r)}#n{white-space:nowrap;background:var(--k)}#n:empty{display:none}#all{order:-1;font-size:16px;padding:0 20px;white-space:nowrap}
+/* いちばん押してほしいのは #exp。言葉から探すのは脇役 */
+#entry{position:fixed;left:28px;bottom:116px;display:flex;align-items:flex-end;gap:30px;transition:translate .35s var(--snap);z-index:3}
+#exp{position:relative;display:flex;align-items:center;height:88px;padding:0 118px 4px 32px;background:var(--r);color:#fff;font:900 clamp(22px,2.1vw,32px)/1 var(--g);white-space:nowrap;transition:background .12s,padding .3s var(--snap)}#exp::before,#exp::after{content:"";position:absolute;right:32px;top:50%}#exp::before{width:58px;height:4px;margin-top:-2px;background:currentColor;transform-origin:left;animation:cue 1.8s var(--snap) infinite}#exp::after{width:16px;height:16px;margin-top:-8px;border:solid currentColor;border-width:4px 4px 0 0;rotate:45deg}#exp:is(:hover,:focus-visible){background:var(--w);color:var(--k);padding-right:140px}
+.flat #exp,body:not(.flat) #all{display:none}
+#find{display:flex;align-items:center;gap:14px}#q{width:min(330px,40vw);height:56px;font-size:18px;font-weight:900;outline:0;border-bottom:2px solid var(--w);background:var(--k);padding-left:4px}#q::placeholder{color:#a9adb3;opacity:1}#q::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}#q:focus{border-color:var(--r)}#n{white-space:nowrap;background:var(--k)}#n:empty{display:none}#all{order:-1;font-size:16px;padding:0 20px;white-space:nowrap}
 /* 下の帯：71人の細い切れ端。指した所だけが開いて顔になる */
 #sel{position:fixed;inset:auto 0 0;height:92px;display:flex;background:var(--k);transition:translate .35s var(--snap);user-select:none;-webkit-user-select:none}
 #sel [data-i]{flex:1 1 0;padding:0;position:relative;overflow:hidden;opacity:.6;border-top:1px solid #3a3d42;transition:flex-grow .12s linear,opacity .12s}#sel span{position:absolute;width:150px;height:150px;left:50%;top:-8px;margin-left:-75px;background:var(--at);background-size:var(--ats);pointer-events:none}
 #sel [data-i]:hover,#sel [data-i]:focus-visible{opacity:1}#sel [data-i].off{opacity:.1}#sel [data-i].near{opacity:1}#sel [data-i][aria-current]{opacity:1;flex-grow:4.4;border-top:4px solid var(--r)}#sel [data-i]:focus-visible{flex-grow:5;outline-offset:-3px}
 /* 全員を並べる：点でできた顔の上に、押せる場所と名前を重ねる */
 #wall{position:fixed;display:grid;z-index:2}#wall [data-i]{position:relative;outline-offset:-2px}#wall span{position:absolute;left:4px;bottom:4px;background:var(--k);padding:2px 8px 3px;font-weight:900;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;z-index:1}#wall [data-i].r span{left:auto;right:4px}#wall :is(button:hover,button:focus-visible,button.near) span{opacity:1}#wall [data-i]:is(:hover,:focus-visible){z-index:3}#wall .near span{font-size:12px;padding:1px 5px 2px}
-.ix[data-m=wall] #wall{visibility:visible}[data-m=wall] #sel{translate:0 110%}[data-m=wall] #find{translate:0 84px}
+.ix[data-m=wall] #wall{visibility:visible}[data-m=wall] #sel{translate:0 110%}[data-m=wall] #entry{translate:0 84px}
 #wall i{display:none}.flat #wall i{display:block;position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;max-width:100%;background:var(--at);background-size:var(--ats)}.flat #wall span{opacity:1;font-size:12px;padding:1px 5px 2px}
 /* レポートがまだの回。白黒の中で、次回のゲストだけが朱 */
 [hidden]{display:none!important}#index a{pointer-events:auto}#act a{display:flex;align-items:center}
@@ -52,7 +58,7 @@ body:is([data-st=soon],[data-st=next],[data-st=up]) #quote{writing-mode:horizont
 /* 状態ごとの出し入れ */
 #who,#quote,#act{opacity:0;transition:opacity .18s,visibility .18s}
 .ix[data-m=focus] :is(#who,#quote,#act){opacity:1;visibility:visible}
-.ix:is([data-m=focus],[data-m=inside]) #index #find{visibility:hidden}[data-m=inside] #sel{translate:0 110%}
+.ix:is([data-m=focus],[data-m=inside]) #index #entry{visibility:hidden}[data-m=inside] #sel{translate:0 110%}
 .hit #quote,.hit #who{animation:gl .3s steps(1) both}
 @keyframes gl{0%{clip-path:inset(0 0 78% 0);transform:translateX(-9%)}20%{clip-path:inset(38% 0 34% 0);transform:translateX(7%)}40%{clip-path:inset(12% 0 55% 0);transform:translateX(-3%)}60%{clip-path:inset(60% 0 0 0);transform:translateX(4%)}80%{clip-path:inset(0 0 22% 0)}100%{clip-path:none;transform:none}}
 .deep :is(#who,#quote,#act){opacity:0!important;visibility:hidden!important}.deep #sel{translate:0 110%}.deep header nav{visibility:hidden}
@@ -83,7 +89,7 @@ figure a{border-bottom:2px solid var(--r);padding-bottom:3px;background:var(--k)
 #about section h2{font-size:clamp(27px,8.4vw,40px)}#about section p:not(.lead,.cap){width:auto;font-size:15px;line-height:1.85}.cap{font-size:14px}.wide>div{padding:0!important}.wide h2{padding:18px 20px 4px}.wide h2 span{display:block!important}#about .wide p{padding:8px 20px 30px;max-width:none}.right>div{padding-left:20px!important}
 #ttl{right:16px;top:41%}#ttl h2{font-size:17vw}
 #sel{height:76px;overflow:auto hidden;scrollbar-width:none}#sel [data-i],#sel [data-i][aria-current],#sel [data-i]:focus-visible{flex:none;width:46px}#sel [data-i][aria-current]{width:76px}#sel span{width:112px;height:112px;margin-left:-56px}
-#find{left:16px;right:16px;bottom:92px;gap:10px}#q{flex:1;width:0;height:48px;font-size:16px}#all{height:48px;padding:0 14px;font-size:15px}[data-m=wall] #find{translate:0 76px}
+.you h2{align-self:stretch}#about .you h2{font-size:min(11.2vw,52px)}#about .you p{padding:4px 0}#entry{left:16px;right:16px;bottom:90px;flex-direction:column;align-items:stretch;gap:8px}#exp{height:68px;font-size:min(5.6vw,23px);padding:0 80px 2px 20px}#exp::before{width:40px;right:20px}#exp::after{right:20px;width:13px;height:13px;margin-top:-6.5px}#exp:is(:hover,:focus-visible){padding-right:80px}#find{gap:10px}#q{flex:1;width:0;height:48px;font-size:16px}#all{height:48px;padding:0 14px;font-size:15px}[data-m=wall] #entry{translate:0 76px}
 #who{bottom:76px;padding:9px 14px 10px 16px;max-width:52vw}#who b{font-size:18px}#act{right:16px;bottom:90px}#act :is(button,a){height:48px;padding:0 16px;font-size:16px}#quote{right:14px;top:66px;height:29vh}
 #in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) 40px;padding:72px 16px 6px;gap:12px}#dial{height:40px}#ch.ml{--l:34px}#ch.mr{--r2:34px}#tab button{padding:9px 11px 8px;font-size:15px}#ch.cl a{width:270px}#ch{justify-content:flex-start;gap:20px}#up{right:16px;top:14px}#wall .near span{font-size:10px;padding:0 3px 1px;left:0;bottom:0}#sel .next{width:76px}#wall em{font-size:11px;margin-left:5px}#wall .next span{font-size:0;left:0;bottom:-5px;padding:0}#wall .next em{margin:0;padding:2px 4px}
 body:is([data-st=soon],[data-st=next],[data-st=up]) #who{bottom:146px;max-width:78vw}body:is([data-st=soon],[data-st=next],[data-st=up]) #quote{padding-top:0;height:22vh;right:32px}#note{font-size:14px}}

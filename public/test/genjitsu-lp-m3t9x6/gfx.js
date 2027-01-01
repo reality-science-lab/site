@@ -1,11 +1,11 @@
 // 描画。ページを通して、同じ点の群れが形を変えていく。見た目は次の値だけで決まり、どれも連続して動く
-//   s 話の進み 0地平 → 1一人の顔 → 2みんなの壁 → 3組み替わる立方体 → 4インデックス
+//   s 話の進み（場面の番号）。場面ごとの形は SEQ：0地平 1一人の顔 2みんなの壁 3同じ顔が2つ（どちらが本物か） 5顔のない人（あなた） 4インデックス
 //   インデックスの中：g 集まり具合 ／ e 潜り具合 ／ w 全員を並べる ／ mx 前の人→今の人 ／ hit 衝撃
 const GFX=(()=>{
-const c=document.getElementById('c');let gl,W,H,back,pts,n;
+const SEQ=[0,0,1,2,3,5,4];const c=document.getElementById('c');let gl,W,H,back,pts,n;
 const COMMON=`#version 300 es
 precision highp float;
-uniform vec2 R,M,CT,TC;uniform vec4 WR;uniform float T,G,E,HIT,MX,I,PI,ASP,Q,S,WL,HV,NX;uniform float K[${G.length+1}];uniform sampler2D A;
+uniform vec2 R,M,CT,TC;uniform vec4 WR;uniform float T,G,E,HIT,MX,I,PI,ASP,Q,KA,KB,S,WL,HV,NX;uniform float K[${G.length+1}];uniform sampler2D A;
 #define HOST ${G.length}.
 #define CELL vec2(${GRID[0]}.,${GRID[1]}.)
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -48,17 +48,17 @@ P wall(vec2 u,float r,float r2,vec4 rc,float ix){
  float sh=step(.965,h1(i+floor(T*3.)*5.))*(h1(floor(uv.y*9.)+floor(T*14.))-.5)*(1.-ix);
  vec3 q=vec3(rc.xy+((ce+vec2(clamp(uv.x+sh*.5,0.,1.),uv.y)*.96+.02)/TC*2.-1.)*rc.zw,ov*.12);
  float l=pow(f.x,1.35)*1.7+.05,kk=K[int(i)];
- float nx=nxt(i);l*=ix>.5?max(mix(.72,1.35,ov),nx*1.25)*mix(.14,1.,kk):max(.34+.55*blink,nx*.95)+.7*ov;
+ float nx=nxt(i)*ix;l*=ix>.5?max(mix(.72,1.35,ov),nx*1.25)*mix(.14,1.,kk):max(.34+.55*blink,nx*.95)+.7*ov;
  return P(q,f.y*on,l,step(.95,r2)*ov,1.,nx);}
-// 3 立方体：層ごとに回り、いつまでも組み替わる
-P block(vec2 u,float r,float r2,float r3){float id=floor(r*27.),fc=floor(r2*6.);vec3 c=vec3(mod(id,3.),mod(floor(id/3.),3.),floor(id/9.))-1.;
- vec2 e=vec2(h2(u*17.3+1.),h2(u*29.1+9.))*2.-1.;float ed=step(.45,r3);if(ed>.5){if(h2(u*7.7)<.5)e.x=sign(e.x);else e.y=sign(e.y);}
- float sg=mod(fc,2.)*2.-1.,ax=floor(fc/2.);vec3 q=ax<.5?vec3(sg,e):ax<1.5?vec3(e.x,sg,e.y):vec3(e,sg);
- float tt=T*.55,st=floor(tt),k=smoothstep(.25,.75,fract(tt)),wh=mod(st,3.),ly=floor(h1(st*1.7)*3.)-1.;
- vec3 pp=c*.36+q*.155;float an=k*1.5708,on=step(abs((wh<.5?c.x:wh<1.5?c.y:c.z)-ly),.1);pp*=1.+.1*sin(k*3.1416)*on;
- if(on>.5){if(wh<.5)pp.yz=rot(an)*pp.yz;else if(wh<1.5)pp.xz=rot(an)*pp.xz;else pp.xy=rot(an)*pp.xy;}
- pp.xz=rot(T*.18+.7+M.x*.5)*pp.xz;pp.yz=rot(.5-M.y*.3)*pp.yz;bool t=ASP<.8;pp*=t?.56:.8*min(1.,ASP/1.78);pp.xy+=t?vec2(0.,.42):vec2(-ASP*.45,-.02);
- return P(pp,1.,mix(.16,.95,ed)*(.55+pp.z*.9),on*step(.72,r3)*(k*(1.-k)*4.),.8,0.);}
+// 3 同じ顔が2つ：どちらが本物か見分けがつかない。走査線が通ると、片方がつくりものだったと分かる。次はもう片方がそうなる
+P twin(vec2 u,float r,float r2,float r3,vec3 v){float co=floor(u.x*Q),sd=mod(co,2.);u.x=(floor(co*.5)+.5)/(Q*.5);float tt=T*.3,c=fract(tt),fk=step(abs(mod(floor(tt),2.)-sd),.1);
+ vec2 f=face(HOST,u);vec3 q=relief(f,u);
+ float ln=1.15-smoothstep(.18,.5,c)*2.3,bk=1.15-smoothstep(.68,.94,c)*2.3,on=fk*step(ln,q.y)*step(q.y,bk),ed=fk*smoothstep(.05,0.,min(abs(q.y-ln),abs(q.y-bk)))*step(.02,c)*step(c,.96);
+ // つくりもの：面が四角い目に割れ、格子だけの中身が見える
+ vec2 g=q.xy*11.,ce=floor(g),fr=abs(fract(g)-.5);float e=step(.36,max(fr.x,fr.y)),hz=h2(ce+3.);
+ q.z=mix(q.z,floor(q.z*9.)/9.+(hz-.5)*.34,on);q.xy+=on*(hz-.5)*.07;q.x+=ed*(h1(floor(u.y*70.)+floor(T*16.))-.5)*.25;q+=v*.02;
+ float a=(sd*2.-1.)*.3+M.x*.25;q.xz=rot(a)*q.xz;bool t=ASP<.8;float z=t?.4:.5*min(1.,ASP/1.6);q*=z;q.x+=(sd*2.-1.)*(t?.235:z*.64);q.xy+=t?vec2(0.,.36):vec2(-ASP*.5,-.02);
+ float l=pow(f.x,1.5)*1.6+.06;return P(q,f.y*mix(1.,mix(.12,1.,e),on),mix(l,(.3+f.x)*mix(.3,1.1,e),on)+ed*.8,max(on*step(.86,hz)*e,ed*step(.4,r2)),.66,0.);}
 // 4 インデックス：霧 → 顔 → ほどけて、中を漂う雲。居場所のあいだを滑らかに移るだけで、消えたり戻ったりしない
 P index(vec2 u,float r,float r2,float r3,vec3 v){vec2 fa=face(PI,u),fb=face(I,u);float w=clamp(MX*1.6-r*.6,0.,1.);vec2 f=mix(fa,fb,smoothstep(0.,1.,w));
  vec3 q0=relief(f,u);float gg=smoothstep(r*.45,r*.45+.55,G),md=length(q0.xy-(M*vec2(ASP,1.)-CT)),near=smoothstep(.62,.1,md)*.8*(1.-E),od=max(gg,near);
@@ -75,10 +75,15 @@ P index(vec2 u,float r,float r2,float r3,vec3 v){vec2 fa=face(PI,u),fb=face(I,u)
  float a=mix(max(f.y*od,(1.-od)*step(.45,r2)),max(f.y*io,(1.-io)*step(.38,r2)),x);
  float l=mix(mix(.35+.5*r,pow(f.x,1.5)*1.5+.05,od*f.y),mix(.4+.5*r,pow(f.x,1.5)*1.5+.05,io*f.y),x)*mix(1.,ASP<.8?.2:.46,x)*(1.-low*.8*(1.-x))*(ASP<.8?mix(.5,1.,max(od,x)):1.);
  return P(q,a,l,step(.985-.12*HIT-.24*bp,r2),1.05+(1.-od)*r*.6,mix(nxt(PI),nxt(I),smoothstep(0.,1.,w))*od*f.y*(1.-x));}
-P shape(int k,vec2 u,float r,float r2,float r3,vec3 v){if(k==0)return plain(u,r,r2);if(k==1)return one(u,r,r2,v);if(k==2)return wall(u,r,r2,vec4(0.,0.,ASP,1.),0.);if(k==3)return block(u,r,r2,r3);return index(u,r,r2,r3,v);}
+// 5 顔のない人：まだ定義されていない、あなたの現実。輪郭だけがあり、中では世界が組まれかけては消える
+P you(vec2 u,float r,float r2,vec3 v){vec2 f=face(HOST,u);bool t=ASP<.8;float d=.012,ed=0.;for(int i=0;i<6;i++){float a=float(i)*1.0472;ed=max(ed,f.y-face(HOST,u+vec2(cos(a),sin(a))*d).y);}
+ ed=smoothstep(.15,.7,ed);vec3 q=vec3((u-.5)*2.,0.);float n=fbm(u*7.+vec2(T*.12,-T*.3)),b=step(.8,h2(floor(u*vec2(26.,30.))+floor(T*2.)));
+ float dr=step(.8,r2)*(.5+.5*sin(T*.8+r*6.));q+=v*(dr*.35*ed+.03);q.xz=rot(M.x*.25)*q.xz;q*=t?.7:1.12*min(1.,ASP/1.5);q.xy+=t?vec2(0.,.3):vec2(0.,-.06);
+ return P(q,max(f.y*step(.35,r),ed),mix(.05+.2*smoothstep(.45,.75,n)+.14*b,1.15,ed),step(.96,r2)*ed+b*step(.9,r)*.7,mix(.8,1.05,ed),0.);}
+P shape(int k,vec2 u,float r,float r2,float r3,vec3 v){if(k==0)return plain(u,r,r2);if(k==1)return one(u,r,r2,v);if(k==2)return wall(u,r,r2,vec4(0.,0.,ASP,1.),0.);if(k==3)return twin(u,r,r2,r3,v);if(k==5)return you(u,r,r2,v);return index(u,r,r2,r3,v);}
 void main(){float id=float(gl_VertexID);vec2 u=(vec2(mod(id,Q),floor(id/Q))+.5)/Q;float r=h2(u*91.7),r2=h2(u*37.1+3.),r3=h2(u*53.9+7.);
- vec3 v=curl(vec3((u-.5)*2.8,r*.6));int k=int(min(floor(S),4.));P o=shape(k,u,r,r2,r3,v);
- float s=S-float(k);if(k<4&&s>.001){float t=smoothstep(r*.45,r*.45+.55,s);P b=shape(k+1,u,r,r2,r3,v);o=mixp(o,b,t);
+ vec3 v=curl(vec3((u-.5)*2.8,r*.6));P o=shape(int(KA),u,r,r2,r3,v);
+ float s=S;if(s>.001){float t=smoothstep(r*.45,r*.45+.55,s);P b=shape(int(KB),u,r,r2,r3,v);o=mixp(o,b,t);
   float m=t*(1.-t)*4.;o.p+=v*m*.5;o.p.x+=(h1(floor(u.y*46.)+floor(T*20.))-.5)*m*.3*step(.8,h1(floor(u.y*46.)*3.1+floor(T*9.)));o.k=max(o.k,step(.97,r2)*m);}
  if(WL>.001){float t=smoothstep(r*.45,r*.45+.55,WL);o=mixp(o,wall(u,r,r2,WR,1.),t);o.p+=v*t*(1.-t)*1.4;}
  float z=2.6-o.p.z;vec2 q=o.p.xy*2.6/max(z,.05);float vis=o.a*smoothstep(.12,.5,z);
@@ -96,5 +101,5 @@ function setup(im){back=prog(QV,BACK);pts=prog(PV,PF);gl.bindTexture(gl.TEXTURE_
 return{size,start(im){gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return false;size();if(!setup(im))return false;c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>setup(im));return true},
 draw(s){const asp=W/H;
  gl.viewport(0,0,W,H);for(const p of[back,pts]){gl.useProgram(p);const f=(k,...v)=>gl['uniform'+v.length+'f'](p.at(k),...v);f('R',W,H);f('T',s.t);f('HIT',s.hit);if(p===back){gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3);continue}
-  f('M',s.x,s.y);f('CT',s.cx*asp,0);f('G',s.g);f('E',s.e);f('MX',s.mx);f('I',s.i);f('PI',s.p);f('ASP',asp);f('Q',n);f('S',s.s);f('WL',s.w);f('HV',s.hv);f('NX',s.nx);f('TC',...s.tc);f('WR',s.wr[0]*asp,s.wr[1],s.wr[2]*asp,s.wr[3]);gl.uniform1fv(p.at('K'),s.mask);
+  f('M',s.x,s.y);f('CT',s.cx*asp,0);f('G',s.g);f('E',s.e);f('MX',s.mx);f('I',s.i);f('PI',s.p);f('ASP',asp);f('Q',n);const i=Math.min(s.s|0,SEQ.length-2);f('KA',SEQ[i]);f('KB',SEQ[i+1]);f('S',s.s-i);f('WL',s.w);f('HV',s.hv);f('NX',s.nx);f('TC',...s.tc);f('WR',s.wr[0]*asp,s.wr[1],s.wr[2]*asp,s.wr[3]);gl.uniform1fv(p.at('K'),s.mask);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.drawArrays(gl.POINTS,0,n*n)}}}})();

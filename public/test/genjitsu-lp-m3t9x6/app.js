@@ -1,6 +1,7 @@
 // ページは2つの部分：上が「現実科学とは」（スクロールで進む）、いちばん下がインデックス（触って選ぶ）
 // インデックスの状態は4つ：field（霧）／wall（全員が並ぶ）／focus（一人が見えている）／inside（中）
 const $=q=>document.querySelector(q),B=document.body,D=document.documentElement,N=G.length,C=$('#c'),SITE='https://reality-science.com';
+const END=document.querySelectorAll('#about section').length;   // 場面の数。最後の次がインデックス
 const IDLE=20;                       // 何秒触らないと霧に戻るか
 const HOLD=.22;                      // 長押しで進む潜り具合。ここを越えると、そのまま中へ
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -26,8 +27,8 @@ let tops=[];function layout(){GFX.size();const sm=innerWidth<innerHeight*.8;cons
   w.left=l+'px';w.top=t+'px';w.width=W-l-r+'px';w.height=H-t-b+'px';w.gridTemplate=`repeat(${s.tc[1]},1fr)/repeat(${s.tc[0]},1fr)`;
   s.wr=[(l+(W-l-r)/2)/W*2-1,1-(t+(H-t-b)/2)/H*2,(W-l-r)/W,(H-t-b)/H];cell.forEach((c,i)=>c.classList.toggle('r',i%s.tc[0]>=s.tc[0]*.66));
   tops=secs.map(x=>[x.offsetTop,x.offsetHeight]);if(s.m==='focus')fit()}
-// スクロールの位置を、話の進み（0〜4）に直す。言葉が止まっているあいだは形も止まり、入れ替わるあいだに変わる
-function story(){if(s.m==='inside')return 4;const y=scrollY,h=innerHeight;let a=0;tops.forEach(([t,l])=>a+=Math.min(1,Math.max(0,(y-(t+l-h))/h)));return y>=D.scrollHeight-h-2?4:a}
+// スクロールの位置を、話の進み（0〜END）に直す。言葉が止まっているあいだは形も止まり、入れ替わるあいだに変わる
+function story(){if(s.m==='inside')return END;const y=scrollY,h=innerHeight;let a=0;tops.forEach(([t,l])=>a+=Math.min(1,Math.max(0,(y-(t+l-h))/h)));return y>=D.scrollHeight-h-2?END:a}
 // 一人に集まる
 function gather(i){i=(i+N)%N;const kb=$('#wall').contains(document.activeElement);if(s.m!=='focus')s.from=s.m==='wall'?'wall':'field';person(i);s.hit=1;const g=G[i];$('#who i').textContent='vol.'+g.v;$('#who b').textContent=g.g;
   const h=found?.find(x=>x.i===i)?.hits.find(x=>x.kind!=='quote');$('#hit').textContent=h?(h.at!=null?clock(h.at)+'　':'')+h.text:'';
@@ -95,15 +96,15 @@ addEventListener('wheel',e=>{idle=0;if(s.m==='inside')row.scrollLeft+=rtl()?-e.d
 for(const a of document.querySelectorAll('a[href^="#"]'))a.addEventListener('click',e=>{e.preventDefault();if(s.m==='inside')rise();$('#index').inert=false;scrollTo({top:a.hash==='#index'?D.scrollHeight:0,behavior:still||a.hash==='#index'?'auto':'smooth'})});
 const nav=[...document.querySelectorAll('header nav a')];let cur=-1;
 // いまどこを読んでいるか
-function place(){const a=story();const on=a>3.6;if(on!==ix){ix=on;B.classList.toggle('ix',on);nav.forEach((n,k)=>n.toggleAttribute('aria-current',(k===1)===on));if(!on){down=false;if(s.m!=='inside'&&s.m!=='field')mode('field')}}
+function place(){const a=story();const on=a>END-.4;if(on!==ix){ix=on;B.classList.toggle('ix',on);nav.forEach((n,k)=>n.toggleAttribute('aria-current',(k===1)===on));if(!on){down=false;if(s.m!=='inside'&&s.m!=='field')mode('field')}}
   const k=Math.round(a);if(k!==cur){if(cur>=0&&!still)s.hit=Math.max(s.hit,.35);cur=k;secs.forEach((x,i)=>x.classList.toggle('now',i===k))}return a}
 let rt;// 右端の目盛り。現在地のまわりが伸び、説明のあいだは「先がある」ことを知らせる波が下へ流れる
-const T=40,rail=$('#rail'),NAMES=['現実科学','現実は私たちの内部に立ち上がる','現実は人によって違う','現実を組み直せる','現実とは'];
+const T=42,rail=$('#rail'),NAMES=['現実科学','だれにとっても同じだろうか','現実は脳の中に立ち上がる','全員が、違う現実を生きている','その現実は本物だろうか','あなたにとっての現実を定義しよう','現実とは'],name=p=>NAMES[Math.min(END,Math.floor(p/T*END+.25))];
 rail.insertAdjacentHTML('beforeend',Array.from({length:T+1},(_,i)=>`<i style="top:${i/T*100}%"></i>`).join(''));const tick=[...rail.querySelectorAll('i')];let ry=null,rn=-1;
 function drawRail(){const c=scrollY/Math.max(1,D.scrollHeight-innerHeight)*T,n=Math.min(T,Math.round(c)),wv=!ix&&!still?c+(s.t%2.2)/2.2*15:-99,fade=1-(s.t%2.2)/2.2;
-  tick.forEach((e,i)=>{const d=i-c,h=ry==null?99:i-ry;let v=(i%10?.3:.62)+.7*Math.exp(-d*d/5)+.3*Math.exp(-h*h/3);if(i>c+1)v+=.5*fade*Math.exp(-(i-wv)*(i-wv)/2);e.style.transform=`scaleX(${Math.min(1,v).toFixed(3)})`});
-  if(n!==rn){rn=n;tick.forEach((e,i)=>e.className=i===n?'at':i<n?'past':'');rail.setAttribute('aria-valuenow',Math.round(n/T*100));rail.setAttribute('aria-valuetext',NAMES[Math.min(4,Math.floor(n/10+.25))])}
-  const p=ry??c;$('#rail b').style.top=p/T*100+'%';const t=NAMES[Math.min(4,Math.floor(p/10+.25))];if($('#rail b').textContent!==t)$('#rail b').textContent=t}
+  tick.forEach((e,i)=>{const d=i-c,h=ry==null?99:i-ry;let v=(i%7?.3:.62)+.7*Math.exp(-d*d/5)+.3*Math.exp(-h*h/3);if(i>c+1)v+=.5*fade*Math.exp(-(i-wv)*(i-wv)/2);e.style.transform=`scaleX(${Math.min(1,v).toFixed(3)})`});
+  if(n!==rn){rn=n;tick.forEach((e,i)=>e.className=i===n?'at':i<n?'past':'');rail.setAttribute('aria-valuenow',Math.round(n/T*100));rail.setAttribute('aria-valuetext',name(n))}
+  const p=ry??c;$('#rail b').style.top=p/T*100+'%';const t=name(p);if($('#rail b').textContent!==t)$('#rail b').textContent=t}
 const railAt=e=>{const r=rail.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};
 rail.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rail.setPointerCapture(e.pointerId);rail.classList.add('drag');ry=railAt(e)*T;scrollTo(0,railAt(e)*(D.scrollHeight-innerHeight))});
 rail.addEventListener('pointermove',e=>{ry=railAt(e)*T;if(rail.classList.contains('drag'))scrollTo(0,railAt(e)*(D.scrollHeight-innerHeight))});
