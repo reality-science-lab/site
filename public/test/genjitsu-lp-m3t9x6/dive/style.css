@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@900&family=Noto+Sans+JP:wght@500;900&family=Barlow:wght@700&display=swap');
+/* 寸法はすべて、縦長動画の 1080×1920 を基準にした --u（1px相当）で書く。動画とWEBが同じ絵になる */
+:root{--k:#050607;--w:#f3f3f2;--r:#d7261c;--m:"Zen Old Mincho",serif;--g:"Noto Sans JP",sans-serif;--u:min(calc(100vw/1080),calc(100dvh/1920))}
+*{box-sizing:border-box;margin:0}html{cursor:pointer}html,body{height:100%;overflow:hidden;background:var(--k);overscroll-behavior:none;touch-action:none}
+body{color:var(--w);font:500 16px/1.5 var(--g);-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%}
+button,a{font:inherit;color:inherit;border:0;background:none;text-decoration:none;cursor:pointer}:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+#s{position:fixed;left:50%;top:50%;width:calc(1080*var(--u));height:calc(1920*var(--u));translate:-50% -50%;pointer-events:none}
+#s>*{position:absolute}
+#ans{left:calc(96*var(--u));right:calc(130*var(--u));top:calc(1090*var(--u));font:900 calc(108*var(--u))/1.26 var(--m);text-shadow:0 0 calc(26*var(--u)) #050607,0 0 calc(8*var(--u)) #050607,0 0 calc(8*var(--u)) #050607}
+#ans span{display:block}#ans.fix span{white-space:nowrap}#ans .s{font-size:max(.52em,calc(54*var(--u)));line-height:1.7}#ans,#frag .say{word-break:auto-phrase;line-break:strict}
+#who{left:calc(96*var(--u));top:calc(104*var(--u));display:flex;align-items:baseline;gap:calc(20*var(--u));font-size:calc(46*var(--u));font-weight:900;line-height:1.2;text-shadow:0 0 calc(14*var(--u)) #050607,0 0 calc(5*var(--u)) #050607}
+#who b{font:700 1.02em/1 "Barlow",sans-serif}
+#frag{inset:0;transform-origin:50% 45%;display:block}
+#frag .say{position:absolute;left:calc(96*var(--u));top:calc(1120*var(--u));width:calc(850*var(--u));font:900 calc(112*var(--u))/1.26 var(--m);text-shadow:0 0 calc(26*var(--u)) #050607,0 0 calc(8*var(--u)) #050607,0 0 calc(8*var(--u)) #050607}
+#frag .say span{display:block;white-space:nowrap}#frag .say,#frag .cap{width:max-content}#frag.solo .say{width:calc(850*var(--u))}
+#frag .cap{position:absolute;left:calc(96*var(--u));top:calc(184*var(--u));white-space:nowrap;background:var(--w);color:var(--k);font-weight:900;font-size:calc(40*var(--u));line-height:1.4;padding:calc(12*var(--u)) calc(24*var(--u))}
+#frag.solo .say{top:calc(640*var(--u));line-height:1.35}#frag.solo .say span{white-space:normal}#frag.solo .cap{display:none}
+#open{left:calc(96*var(--u));top:calc(1590*var(--u));background:var(--w);color:var(--k);font-weight:900;font-size:max(15px,calc(40*var(--u)));line-height:1;padding:.95em 1.2em 1.05em;visibility:hidden;pointer-events:none}#open.on{visibility:visible;pointer-events:auto}#prev{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:22px;background:#20242a;font-weight:900;font-size:15px;min-height:44px;padding:0 14px}#prev[hidden],.rec :is(#prev,#open){display:none}
+#ring{left:calc(500*var(--u));top:calc(620*var(--u));width:calc(820*var(--u));height:calc(820*var(--u));translate:-50% -50%}
+#ring svg{width:100%;height:100%;display:block;rotate:-90deg}#ring circle{fill:none;stroke:#fff;stroke-width:.5}#ring circle+circle{stroke:var(--r);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:var(--o,1)}
+#wall{left:calc(43*var(--u));width:calc(994*var(--u));top:calc(86*var(--u));height:calc(1287*var(--u));display:none;grid-template:repeat(9,1fr)/repeat(8,1fr)}#wall button{pointer-events:auto}
+#end{left:calc(96*var(--u));right:calc(96*var(--u));top:calc(1410*var(--u))}
+#end .t{font:900 calc(62*var(--u))/1.4 var(--m);white-space:nowrap}#end .b{font-weight:900;font-size:calc(34*var(--u));margin-top:calc(8*var(--u))}
+#end nav{display:flex;flex-wrap:wrap;gap:calc(20*var(--u));margin-top:calc(26*var(--u))}#end nav>*{pointer-events:auto;background:var(--w);color:var(--k);font-weight:900;font-size:max(15px,calc(40*var(--u)));padding:.55em .9em}#end nav a{background:#20242a;color:var(--w)}
+#hint{left:50%;translate:-50% 0;width:max-content;max-width:94vw;background:var(--k);padding:.3em .8em;bottom:calc((1920*var(--u) - 100dvh)/2 + 26px);text-align:center;font-weight:900;font-size:max(15px,calc(44*var(--u)));text-shadow:0 0 10px #050607,0 0 4px #050607}
+/* 深さの目盛り。長い線が断片のある所、朱が現在地 */
+#rail{left:0;top:calc(420*var(--u));height:calc(900*var(--u));width:calc(70*var(--u))}#rail i{position:absolute;left:0;height:calc(5*var(--u));width:calc(26*var(--u));background:#8a9097;translate:0 -50%}#rail i.l{width:calc(52*var(--u));background:#fff}#rail i.at{width:calc(74*var(--u));height:calc(9*var(--u));background:var(--r)}
+#bar{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px}#bar button{background:#20242a;font-weight:900;font-size:15px;min-height:44px;padding:0 14px}
+#hint:empty{display:none}#hint::after{content:"";display:block;width:16px;height:16px;margin:5px auto 6px;border-radius:50%;background:var(--r);animation:tp 1.5s ease-out infinite}@keyframes tp{0%{box-shadow:0 0 0 0 #d7261ccc}70%,100%{box-shadow:0 0 0 12px #d7261c00}}@media(prefers-reduced-motion:reduce){#hint::after{animation:none}}
+html:not(.rec) #who{left:calc((1080*var(--u) - 100vw)/2 + 16px);top:calc((1920*var(--u) - 100dvh)/2 + 22px);font-size:16px;max-width:calc(100vw - 200px)}html:not(.rec) #frag:not(.solo) .cap{left:calc((1080*var(--u) - 100vw)/2 + 16px);top:calc((1920*var(--u) - 100dvh)/2 + 68px);font-size:15px}
+#bar button[hidden]{display:none}#snd{background:var(--w)!important;color:var(--k)}
+html:not(.rec) #end{top:calc(1475*var(--u))}
+#home{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));background:#20242a;font-weight:900;font-size:15px;line-height:44px;padding:0 14px}body:not([data-m=fog]) #home,.rec #home{display:none}
+.rec #bar,.rec #hint,.rec #end nav{display:none}
+@media(min-aspect-ratio:3/4){#rail{left:calc(-60*var(--u))}}
